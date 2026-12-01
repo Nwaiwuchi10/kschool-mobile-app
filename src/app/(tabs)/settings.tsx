@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useAuth } from '@/store/AuthContext';
+import { authService } from '@/services/auth.service';
 import ResponseMessageModal from '@/components/ui/ResponseMessageModal';
 import { useResponseModal } from '@/hooks/useResponseModal';
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -22,7 +23,7 @@ const SETTINGS_ITEMS = [
 
 export default function SettingsScreen() {
   const { logout } = useAuth();
-  const { modalConfig, showWarning, hideModal } = useResponseModal();
+  const { modalConfig, showWarning, showError, hideModal } = useResponseModal();
   const { colors, isDark, toggleTheme } = useAppTheme();
 
   const handleLogout = () => {
@@ -37,6 +38,28 @@ export default function SettingsScreen() {
         }
       },
       'Yes, Log Out',
+      'Cancel',
+      hideModal
+    );
+  };
+
+  const handleDeleteAccount = () => {
+    showWarning(
+      'Delete Account',
+      'This will permanently delete your KSCHOOLMATE account and learning progress. This action cannot be undone.',
+      async () => {
+        try {
+          await authService.deleteAccount();
+          await logout().catch(() => {});
+          router.replace('/login');
+        } catch (err: any) {
+          showError(
+            'Deletion Failed',
+            err?.message || 'Unable to delete your account right now. Please try again.'
+          );
+        }
+      },
+      'Delete Permanently',
       'Cancel',
       hideModal
     );
@@ -94,6 +117,16 @@ export default function SettingsScreen() {
             <Ionicons name="log-out-outline" size={20} color="#EF4444" />
           </View>
           <Text style={styles.logoutText}>Logout</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.logoutRow, { marginTop: 18 }]}
+          onPress={handleDeleteAccount}
+        >
+          <View style={[styles.logoutIconBox, { backgroundColor: isDark ? 'rgba(239, 68, 68, 0.14)' : '#FEF2F2' }]}>
+            <Ionicons name="trash-outline" size={20} color="#DC2626" />
+          </View>
+          <Text style={[styles.logoutText, { color: '#DC2626' }]}>Delete Account</Text>
         </TouchableOpacity>
       </ScrollView>
 

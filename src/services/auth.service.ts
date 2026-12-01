@@ -121,6 +121,12 @@ export const authService = {
     return response.data;
   },
 
+  async deleteAccount(): Promise<{ message: string }> {
+    const response = await api.delete<{ message: string }>('/auth/account');
+    await storageService.clearAuth();
+    return response.data;
+  },
+
   async logout(): Promise<void> {
     await storageService.clearAuth();
   },
