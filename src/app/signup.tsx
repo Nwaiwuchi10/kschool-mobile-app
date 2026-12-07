@@ -23,6 +23,7 @@ export default function SignupScreen() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [referralCode, setReferralCode] = useState('');
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -83,6 +84,7 @@ export default function SignupScreen() {
         email: email.trim(),
         phoneNumber: phoneNumber.trim() || undefined,
         password,
+        referralCode: referralCode.trim() ? referralCode.trim().toUpperCase() : undefined,
       });
 
       showSuccess(
@@ -196,6 +198,18 @@ export default function SignupScreen() {
               if (errorMessage) setErrorMessage(null);
             }}
             isPassword
+          />
+
+          <InputField
+            label="Referral Code (optional)"
+            placeholder="Enter affiliate code"
+            value={referralCode}
+            onChangeText={(val) => {
+              setReferralCode(val.toUpperCase());
+              if (errorMessage) setErrorMessage(null);
+            }}
+            autoCapitalize="characters"
+            autoCorrect={false}
           />
         </View>
 

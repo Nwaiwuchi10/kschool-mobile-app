@@ -27,6 +27,7 @@ export interface RegisterDto {
   email: string;
   phoneNumber?: string;
   password: string;
+  referralCode?: string;
 }
 
 export interface LoginDto {
@@ -50,6 +51,9 @@ export const authService = {
     };
     if (data.phoneNumber && data.phoneNumber.trim().length > 0) {
       payload.phoneNumber = data.phoneNumber.trim();
+    }
+    if (data.referralCode && data.referralCode.trim().length > 0) {
+      payload.referralCode = data.referralCode.trim().toUpperCase();
     }
 
     const response = await api.post<AuthResponse>('/auth/register', payload);
