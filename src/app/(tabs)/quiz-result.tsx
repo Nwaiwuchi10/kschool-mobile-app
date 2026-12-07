@@ -303,7 +303,7 @@ export default function QuizResultScreen() {
             {isPassed
               ? hasSubscription
                 ? 'Lesson & Quiz Passed! Subsequent lessons are unlocked.'
-                : 'First lesson & quiz passed! Subscribe for your class to unlock all other lessons.'
+                : 'First lesson & quiz passed! Subscribe once per year to unlock all classes and lessons.'
               : 'Pass mark required: You need at least 70% to unlock the next lesson. Please retake this lesson and quiz.'}
           </Text>
         </View>

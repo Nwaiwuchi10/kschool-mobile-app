@@ -139,14 +139,14 @@ export default function SubjectsScreen() {
               paddingVertical: 6,
               borderRadius: 16,
             }}
-            onPress={() => router.push('/select-class')}
+            onPress={() => router.push('/switch-class')}
           >
             <Ionicons name="swap-horizontal" size={14} color={colors.primary} />
             <Text style={{ fontSize: 12, fontWeight: '800', color: colors.primary }}>{currentClass}</Text>
           </TouchableOpacity>
         </View>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Active curriculum for <Text style={{ fontWeight: '800', color: colors.primary }}>{currentClass}</Text>. You can switch or subscribe for another class anytime.
+          Viewing curriculum for <Text style={{ fontWeight: '800', color: colors.primary }}>{currentClass}</Text>. Tap the class badge anytime to switch and explore subjects from any class.
         </Text>
 
         {isLoading ? (

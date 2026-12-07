@@ -12,7 +12,7 @@ import { useAppTheme } from '@/hooks/useAppTheme';
 
 export default function SelectClassScreen() {
   const { colors, isDark } = useAppTheme();
-  const { classes, selectedClass, paidClass, paidClasses, isLoadingClasses, selectClass } = useClass();
+  const { classes, selectedClass, hasActiveSubscription, isLoadingClasses, selectClass } = useClass();
   const { modalConfig, showError, hideModal } = useResponseModal();
   
   const [currentSelected, setCurrentSelected] = useState<string>(selectedClass || 'JSS 1');
@@ -27,10 +27,6 @@ export default function SelectClassScreen() {
   const handleClassPress = (className: string) => {
     setCurrentSelected(className);
   };
-
-  const isCurrentPaid =
-    (paidClasses && paidClasses.some((pc) => pc.toLowerCase() === currentSelected.toLowerCase())) ||
-    (paidClass && paidClass.toLowerCase() === currentSelected.toLowerCase());
 
   const handleContinue = async () => {
     if (!currentSelected) {
@@ -72,16 +68,12 @@ export default function SelectClassScreen() {
           Select your current curriculum class level
         </Text>
 
-        {/* Subscribed Classes Notice Banner */}
-        {(paidClasses && paidClasses.length > 0) || paidClass ? (
+        {/* All-Classes Active Subscription Banner */}
+        {hasActiveSubscription ? (
           <View style={[styles.lockedBanner, { backgroundColor: colors.cardHighlightBg, borderColor: colors.cardHighlightBorder }]}>
             <Ionicons name="shield-checkmark" size={18} color={colors.primary} />
             <Text style={[styles.lockedBannerText, { color: colors.primary, flex: 1 }]}>
-              Active Subscription:{' '}
-              <Text style={{ fontWeight: '800' }}>
-                {paidClasses && paidClasses.length > 0 ? paidClasses.join(', ') : paidClass}
-              </Text>
-              . You can also select and subscribe for another class.
+              <Text style={{ fontWeight: '800' }}>All Classes Unlocked!</Text> Your annual subscription gives you full access to every class and its lessons.
             </Text>
           </View>
         ) : null}
@@ -96,9 +88,7 @@ export default function SelectClassScreen() {
           <ScrollView contentContainerStyle={styles.gridContainer} showsVerticalScrollIndicator={false}>
             {classes.map((cls) => {
               const isSelected = currentSelected === cls.name;
-              const isUserPaidClass =
-                (paidClasses && paidClasses.some((pc) => pc.toLowerCase() === cls.name.toLowerCase())) ||
-                (paidClass && paidClass.toLowerCase() === cls.name.toLowerCase());
+              const isUnlocked = hasActiveSubscription;
 
               return (
                 <TouchableOpacity
@@ -116,11 +106,11 @@ export default function SelectClassScreen() {
                   <Text style={[
                     styles.classText,
                     { color: isSelected ? colors.primary : colors.text },
-                    isUserPaidClass && { color: colors.primary },
+                    isUnlocked && { color: colors.primary },
                   ]}>
                     {cls.name}
                   </Text>
-                  {isUserPaidClass && (
+                  {isUnlocked && (
                     <View style={styles.badgeContainer}>
                       <Ionicons name="shield-checkmark" size={12} color={colors.primary} />
                     </View>

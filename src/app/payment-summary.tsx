@@ -36,7 +36,7 @@ export default function PaymentSummaryScreen() {
   const { selectedClass, selectClass, refreshClassStatus } = useClass();
   const currentClass = params.classLevel || selectedClass || 'JSS 1';
 
-  const packageName = params.packageName || `${currentClass} Learning Package`;
+  const packageName = params.packageName || 'Annual All-Classes Learning Plan';
   const academicSession = params.academicSession || '2026/2027';
   const priceAmount = params.price ? parseInt(params.price, 10) : 25000;
   const priceFormatted = `₦${priceAmount.toLocaleString()}`;
@@ -189,13 +189,13 @@ export default function PaymentSummaryScreen() {
           </View>
 
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Selected Class (1 Year)</Text>
-            <Text style={styles.detailValue}>{currentClass}</Text>
+            <Text style={styles.detailLabel}>Curriculum Access</Text>
+            <Text style={styles.detailValue}>All Classes (Primary 1 – SS 3)</Text>
           </View>
 
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Duration</Text>
-            <Text style={styles.detailValue}>1 Year ({academicSession})</Text>
+            <Text style={styles.detailLabel}>Billing Cycle</Text>
+            <Text style={styles.detailValue}>Annual (1 Year • {academicSession})</Text>
           </View>
 
           <View style={styles.detailRow}>

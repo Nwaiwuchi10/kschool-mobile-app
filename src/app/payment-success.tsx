@@ -25,7 +25,7 @@ export default function PaymentSuccessScreen() {
   const currentClass = params.classLevel || selectedClass || 'JSS 1';
   const [savedContext, setSavedContext] = React.useState<LearningContextData | null>(null);
 
-  const packageName = params.packageName || `${currentClass} Learning Package`;
+  const packageName = params.packageName || 'Annual All-Classes Learning Plan';
   const academicSession = params.academicSession || '2026/2027';
   const amountPaid = params.amount || '₦25,000';
   const reference = params.reference || `KSM-${Math.floor(10000000 + Math.random() * 90000000)}`;
@@ -105,7 +105,7 @@ export default function PaymentSuccessScreen() {
 
           <Text style={styles.title}>Subscription Verified!</Text>
           <Text style={styles.subtitle}>
-            Your Paystack payment for {currentClass} ({packageName}) has been verified. All subsequent lessons and quizzes for {currentClass} are now unlocked as you complete each lesson and its quiz exercise.
+            Your annual Paystack payment ({packageName}) has been verified. You now have full 1-year access to ALL classes, subjects, lessons, and quizzes — switch freely between classes anytime!
           </Text>
         </View>
 
@@ -124,8 +124,13 @@ export default function PaymentSuccessScreen() {
           <View style={styles.separator} />
 
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Subscribed Class</Text>
-            <Text style={styles.detailValue}>{currentClass}</Text>
+            <Text style={styles.detailLabel}>Unlocked Coverage</Text>
+            <Text style={styles.detailValue}>All Classes (Primary 1 – SS 3)</Text>
+          </View>
+
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel}>Validity</Text>
+            <Text style={styles.detailValue}>1 Full Year (Annual)</Text>
           </View>
 
           <View style={styles.detailRow}>

@@ -87,7 +87,7 @@ export default function ProfileScreen() {
             <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>Current Academic Class</Text>
             <Text style={[styles.infoValue, { color: colors.text }]}>{user?.class || 'No class assigned yet'}</Text>
             <Text style={{ fontSize: 11, color: colors.primary, fontWeight: '600', marginTop: 2 }}>
-              Tap to switch or subscribe for another class
+              Tap to switch to any class curriculum
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={colors.primary} />

@@ -23,6 +23,7 @@ interface ClassContextType {
   selectedClass: string;
   paidClass: string | null;
   paidClasses: string[];
+  hasActiveSubscription: boolean;
   isClassLocked: boolean;
   isCurrentClassSubscribed: boolean;
   isLoadingClasses: boolean;
@@ -39,6 +40,7 @@ export const ClassProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [selectedClass, setSelectedClassState] = useState<string>('JSS 1');
   const [paidClass, setPaidClass] = useState<string | null>(null);
   const [paidClasses, setPaidClasses] = useState<string[]>([]);
+  const [hasActiveSubscription, setHasActiveSubscription] = useState<boolean>(false);
   const [isClassLocked, setIsClassLocked] = useState<boolean>(false);
   const [isCurrentClassSubscribed, setIsCurrentClassSubscribed] = useState<boolean>(false);
   const [isLoadingClasses, setIsLoadingClasses] = useState<boolean>(true);
@@ -65,6 +67,7 @@ export const ClassProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!token) {
       setPaidClass(null);
       setPaidClasses([]);
+      setHasActiveSubscription(false);
       setIsClassLocked(false);
       setIsCurrentClassSubscribed(false);
       return;
@@ -72,11 +75,18 @@ export const ClassProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     try {
       const status = await classService.getMyClassStatus();
-      setPaidClass(status.paidClass || null);
-      const classesList = Array.isArray(status.paidClasses)
-        ? status.paidClasses
-        : status.paidClass
-        ? [status.paidClass]
+      const activeSubExists = Boolean(
+        status.hasActiveSubscription ||
+          status.allClassesUnlocked ||
+          status.activeSubscription ||
+          (Array.isArray(status.paidClasses) && status.paidClasses.length > 0) ||
+          status.paidClass
+      );
+
+      setHasActiveSubscription(activeSubExists);
+      setPaidClass(activeSubExists ? (status.selectedClass || status.paidClass || 'All Classes') : null);
+      const classesList = activeSubExists
+        ? classes.map((c) => c.name)
         : [];
       setPaidClasses(classesList);
       setIsClassLocked(false);
@@ -88,9 +98,8 @@ export const ClassProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setSelectedClassState(effectiveSelected);
       }
 
-      const isSub =
-        classesList.some((pc) => normalizeClass(pc) === normalizeClass(effectiveSelected));
-      setIsCurrentClassSubscribed(isSub);
+      // One annual payment unlocks ALL classes
+      setIsCurrentClassSubscribed(activeSubExists);
     } catch (err) {
       console.warn('Failed to fetch class lock status:', err);
     }
@@ -124,9 +133,7 @@ export const ClassProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Update local state and storage
     setSelectedClassState(trimmed);
     await storageService.setSelectedClass(trimmed);
-    setIsCurrentClassSubscribed(
-      paidClasses.some((pc) => normalizeClass(pc) === normalizeClass(trimmed))
-    );
+    setIsCurrentClassSubscribed(hasActiveSubscription);
 
     // If authenticated, sync with backend
     if (token) {
@@ -147,6 +154,7 @@ export const ClassProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         selectedClass,
         paidClass,
         paidClasses,
+        hasActiveSubscription,
         isClassLocked,
         isCurrentClassSubscribed,
         isLoadingClasses,

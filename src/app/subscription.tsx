@@ -127,19 +127,22 @@ export default function SubscriptionScreen() {
 
                 <View style={[styles.separatorTeal, { backgroundColor: colors.primary }]} />
 
-                {(activeSub.classLevel || currentClass) && (
-                  <View style={styles.detailRow}>
-                    <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Subscribed Class(es)</Text>
-                    <Text style={[styles.detailValue, { color: colors.text }]}>
-                      {paidClasses && paidClasses.length > 0
-                        ? paidClasses.join(', ')
-                        : activeSub.classLevel || currentClass}
-                    </Text>
-                  </View>
-                )}
+                <View style={styles.detailRow}>
+                  <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Curriculum Coverage</Text>
+                  <Text style={[styles.detailValue, { color: colors.text }]}>
+                    All Classes (Primary 1 – SS 3)
+                  </Text>
+                </View>
 
                 <View style={styles.detailRow}>
-                  <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Expires</Text>
+                  <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Billing Cycle</Text>
+                  <Text style={[styles.detailValue, { color: colors.text }]}>
+                    Annual (1 Year)
+                  </Text>
+                </View>
+
+                <View style={styles.detailRow}>
+                  <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Renewal Date</Text>
                   <Text style={[styles.detailValue, { color: colors.text }]}>
                     {formatDate(activeSub.expiresAt)}
                   </Text>
@@ -149,7 +152,7 @@ export default function SubscriptionScreen() {
                   style={[styles.renewBtn, { backgroundColor: colors.primary }]}
                   onPress={() => router.push('/choose-plan')}
                 >
-                  <Text style={styles.renewBtnText}>Subscribe for Another Class / Renew</Text>
+                  <Text style={styles.renewBtnText}>Renew Annual Subscription</Text>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -157,7 +160,7 @@ export default function SubscriptionScreen() {
                 <Ionicons name="lock-closed-outline" size={36} color={colors.primary} style={{ marginBottom: 12 }} />
                 <Text style={[styles.emptyTitle, { color: colors.text }]}>No Active Subscription</Text>
                 <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
-                  Subscribe to unlock all subjects, audio-visual lessons, and practice quizzes for your class.
+                  One annual payment unlocks all classes (Primary 1 – SS 3), subjects, audio-visual lessons, and practice quizzes for 1 full year.
                 </Text>
                 <TouchableOpacity
                   style={[styles.renewBtn, { backgroundColor: colors.primary, width: '100%' }]}

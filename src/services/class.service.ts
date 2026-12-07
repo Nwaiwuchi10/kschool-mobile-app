@@ -14,6 +14,8 @@ export interface UserClassStatus {
   selectedClass: string | null;
   paidClass: string | null;
   paidClasses?: string[];
+  hasActiveSubscription?: boolean;
+  allClassesUnlocked?: boolean;
   isClassLocked: boolean;
   isCurrentClassSubscribed?: boolean;
   activeSubscription: any | null;

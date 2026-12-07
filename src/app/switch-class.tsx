@@ -12,7 +12,7 @@ import { useAppTheme } from '@/hooks/useAppTheme';
 
 export default function SwitchClassScreen() {
   const { colors, isDark } = useAppTheme();
-  const { classes, selectedClass, paidClass, paidClasses, isLoadingClasses, selectClass } = useClass();
+  const { classes, selectedClass, hasActiveSubscription, isLoadingClasses, selectClass } = useClass();
   const { modalConfig, showError, hideModal } = useResponseModal();
   
   const [currentSelected, setCurrentSelected] = useState<string>(selectedClass || 'JSS 1');
@@ -28,37 +28,22 @@ export default function SwitchClassScreen() {
     setCurrentSelected(className);
   };
 
-  const isCurrentPaid =
-    (paidClasses && paidClasses.some((pc) => pc.toLowerCase() === currentSelected.toLowerCase())) ||
-    (paidClass && paidClass.toLowerCase() === currentSelected.toLowerCase());
-
   const handleContinue = async () => {
     if (!currentSelected) {
       showError('Class Required', 'Please select a class to continue.');
       return;
     }
 
-    // If user already subscribed for this selected class, allow switching directly
-    if (isCurrentPaid) {
-      try {
-        setIsLoading(true);
-        await selectClass(currentSelected);
-
-        router.push({
-          pathname: '/select-subjects',
-          params: { class: currentSelected },
-        });
-      } catch (err: any) {
-        showError('Selection Error', err.message || 'Failed to select class. Please try again.');
-      } finally {
-        setIsLoading(false);
-      }
-    } else {
-      // If user has not subscribed for this class, they must subscribe to activate it
-      router.push({
-        pathname: '/choose-plan',
-        params: { class: currentSelected },
-      });
+    // Students can switch freely to any class to browse its subjects & lessons.
+    // An active annual subscription unlocks ALL classes, subjects, and lessons automatically.
+    try {
+      setIsLoading(true);
+      await selectClass(currentSelected);
+      router.replace('/(tabs)/subjects');
+    } catch (err: any) {
+      showError('Selection Error', err.message || 'Failed to switch class. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -76,23 +61,27 @@ export default function SwitchClassScreen() {
 
       <View style={styles.container}>
         {/* Title */}
-        <Text style={[styles.title, { color: colors.text }]}>Switch / Subscribe Class</Text>
+        <Text style={[styles.title, { color: colors.text }]}>Switch Class</Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Select a class to switch to, or subscribe to unlock a new class curriculum.
+          Select any class below to instantly view its subjects, lessons, and practice quizzes.
         </Text>
 
-        {/* Subscribed Classes Notice Banner */}
-        {(paidClasses && paidClasses.length > 0) || paidClass ? (
+        {/* All-Classes Annual Subscription Banner */}
+        {hasActiveSubscription ? (
           <View style={[styles.lockedBanner, { backgroundColor: colors.cardHighlightBg, borderColor: colors.cardHighlightBorder }]}>
             <Ionicons name="shield-checkmark" size={18} color={colors.primary} />
             <Text style={[styles.lockedBannerText, { color: colors.primary, flex: 1 }]}>
-              Subscribed Classes:{' '}
-              <Text style={{ fontWeight: '800' }}>
-                {paidClasses && paidClasses.length > 0 ? paidClasses.join(', ') : paidClass}
-              </Text>
+              <Text style={{ fontWeight: '800' }}>All Classes Unlocked!</Text> Your annual subscription gives you full access to every class curriculum and lesson.
             </Text>
           </View>
-        ) : null}
+        ) : (
+          <View style={[styles.lockedBanner, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+            <Ionicons name="sparkles-outline" size={18} color={colors.primary} />
+            <Text style={[styles.lockedBannerText, { color: colors.textSecondary, flex: 1 }]}>
+              One annual payment unlocks <Text style={{ fontWeight: '800', color: colors.text }}>all classes &amp; lessons</Text> for 1 full year.
+            </Text>
+          </View>
+        )}
 
         {/* Classes Grid */}
         {isLoadingClasses ? (
@@ -104,9 +93,7 @@ export default function SwitchClassScreen() {
           <ScrollView contentContainerStyle={styles.gridContainer} showsVerticalScrollIndicator={false}>
             {classes.map((cls) => {
               const isSelected = currentSelected === cls.name;
-              const isUserPaidClass =
-                (paidClasses && paidClasses.some((pc) => pc.toLowerCase() === cls.name.toLowerCase())) ||
-                (paidClass && paidClass.toLowerCase() === cls.name.toLowerCase());
+              const isUnlocked = hasActiveSubscription;
 
               return (
                 <TouchableOpacity
@@ -124,11 +111,11 @@ export default function SwitchClassScreen() {
                   <Text style={[
                     styles.classText,
                     { color: isSelected ? colors.primary : colors.text },
-                    isUserPaidClass && { color: colors.primary },
+                    isUnlocked && { color: colors.primary },
                   ]}>
                     {cls.name}
                   </Text>
-                  {isUserPaidClass && (
+                  {isUnlocked && (
                     <View style={styles.badgeContainer}>
                       <Ionicons name="shield-checkmark" size={12} color={colors.primary} />
                     </View>
@@ -142,22 +129,26 @@ export default function SwitchClassScreen() {
         {/* Actions */}
         <View style={styles.actionsContainer}>
           <PrimaryButton 
-            title={isCurrentPaid ? `Switch to ${currentSelected}` : `Subscribe & Unlock ${currentSelected}`} 
+            title={`Switch to ${currentSelected}`} 
             loading={isLoading}
             onPress={handleContinue} 
           />
-          {!isCurrentPaid && (
-            <Text
+          {!hasActiveSubscription && (
+            <TouchableOpacity
+              onPress={() => router.push({ pathname: '/choose-plan', params: { class: currentSelected } })}
               style={{
-                fontSize: 12,
-                color: colors.textSecondary,
-                textAlign: 'center',
-                marginTop: 10,
-                lineHeight: 16,
+                marginTop: 12,
+                paddingVertical: 12,
+                borderRadius: 14,
+                borderWidth: 1.5,
+                borderColor: colors.primary,
+                alignItems: 'center',
               }}
             >
-              To add and switch your active learning curriculum to {currentSelected}, a class subscription is required.
-            </Text>
+              <Text style={{ fontSize: 14, fontWeight: '800', color: colors.primary }}>
+                Unlock All Classes (Annual Subscription)
+              </Text>
+            </TouchableOpacity>
           )}
         </View>
       </View>

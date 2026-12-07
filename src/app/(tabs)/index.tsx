@@ -12,18 +12,17 @@ import { storageService } from '@/services/storage.service';
 
 export default function HomeScreen() {
   const { user } = useAuth();
-  const { selectedClass, paidClasses, paidClass, selectClass } = useClass();
+  const { classes, selectedClass, hasActiveSubscription, selectClass } = useClass();
   const { colors, isDark } = useAppTheme();
   const pathname = usePathname();
   const isHomeScreen = pathname === '/' || pathname === '/(tabs)' || pathname === '/(tabs)/index';
   const currentClass = selectedClass || user?.class || 'JSS 1';
 
-  // Subscribed classes dropdown state
+  // Class switcher dropdown state — includes ALL classes so students can switch freely
   const [showClassDropdown, setShowClassDropdown] = useState(false);
-  const subscribedClasses = Array.from(
+  const availableClasses = Array.from(
     new Set([
-      ...(paidClasses || []),
-      ...(paidClass ? [paidClass] : []),
+      ...(classes || []).map((c) => c.name),
       ...(user?.class ? [user.class] : []),
       currentClass,
     ].filter(Boolean))
@@ -433,7 +432,7 @@ export default function HomeScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Ionicons name="school" size={20} color={colors.primary} />
                 <Text style={[styles.dropdownTitle, { color: colors.text }]}>
-                  Your Enrolled Classes
+                  Switch Class Curriculum
                 </Text>
               </View>
               <TouchableOpacity
@@ -445,15 +444,14 @@ export default function HomeScreen() {
             </View>
 
             <Text style={[styles.dropdownSubtitle, { color: colors.textSecondary }]}>
-              Switch between the classes you have subscribed for. All curriculum subjects, lessons, quizzes, and progress will switch instantly.
+              {hasActiveSubscription
+                ? 'Your annual subscription unlocks all classes. Tap any class below to switch and view its subjects and lessons instantly.'
+                : 'Select any class below to explore its subjects and lessons. One annual subscription unlocks all classes for 1 year.'}
             </Text>
 
-            <ScrollView style={{ maxHeight: 260 }} showsVerticalScrollIndicator={false}>
-              {subscribedClasses.map((clsName) => {
+            <ScrollView style={{ maxHeight: 300 }} showsVerticalScrollIndicator={false}>
+              {availableClasses.map((clsName) => {
                 const isSelected = clsName.toLowerCase() === currentClass.toLowerCase();
-                const isPaid = (paidClasses || []).some(
-                  (pc) => pc.toLowerCase() === clsName.toLowerCase()
-                );
 
                 return (
                   <TouchableOpacity
@@ -494,16 +492,16 @@ export default function HomeScreen() {
                         {clsName}
                       </Text>
                     </View>
-                    {isPaid ? (
+                    {hasActiveSubscription ? (
                       <View style={[styles.subscribedBadge, { backgroundColor: '#D1FAE5' }]}>
                         <Ionicons name="shield-checkmark" size={12} color="#059669" />
-                        <Text style={styles.subscribedBadgeText}>Subscribed</Text>
+                        <Text style={styles.subscribedBadgeText}>Unlocked</Text>
                       </View>
-                    ) : (
+                    ) : isSelected ? (
                       <View style={[styles.subscribedBadge, { backgroundColor: colors.surface }]}>
-                        <Text style={[styles.subscribedBadgeText, { color: colors.textSecondary }]}>Active</Text>
+                        <Text style={[styles.subscribedBadgeText, { color: colors.textSecondary }]}>Selected</Text>
                       </View>
-                    )}
+                    ) : null}
                   </TouchableOpacity>
                 );
               })}
@@ -516,12 +514,16 @@ export default function HomeScreen() {
               ]}
               onPress={() => {
                 setShowClassDropdown(false);
-                router.push('/switch-class');
+                router.push(hasActiveSubscription ? '/switch-class' : '/choose-plan');
               }}
             >
-              <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
+              <Ionicons
+                name={hasActiveSubscription ? 'grid-outline' : 'sparkles-outline'}
+                size={18}
+                color={colors.primary}
+              />
               <Text style={[styles.addNewClassText, { color: colors.primary }]}>
-                Subscribe for Another Class
+                {hasActiveSubscription ? 'View All Classes' : 'Unlock All Classes (Annual)'}
               </Text>
             </TouchableOpacity>
           </View>

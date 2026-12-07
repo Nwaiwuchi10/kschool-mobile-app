@@ -18,19 +18,12 @@ export default function ChoosePlanScreen() {
     subjectName?: string;
     class?: string;
   }>();
-  const { classes, selectedClass, paidClasses, selectClass } = useClass();
-  const [targetClass, setTargetClass] = useState<string>(params.class || selectedClass || 'JSS 1');
-  const currentClass = targetClass || selectedClass || 'JSS 1';
+  const { selectedClass } = useClass();
+  const currentClass = params.class || selectedClass || 'JSS 1';
 
   const [packages, setPackages] = useState<SubscriptionPackage[]>([]);
   const [selectedPkg, setSelectedPkg] = useState<SubscriptionPackage | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    if (selectedClass) {
-      setTargetClass(selectedClass);
-    }
-  }, [selectedClass]);
 
   useEffect(() => {
     const loadPackages = async () => {
@@ -51,16 +44,13 @@ export default function ChoosePlanScreen() {
     loadPackages();
   }, []);
 
-  const packageName = selectedPkg?.name || 'Annual Learning Subscription Plan';
-  const sessionName = `${selectedPkg?.academicSession || '2026/2027'} • 1-Year Access for ${currentClass}`;
+  const packageName = selectedPkg?.name || 'Annual All-Classes Learning Plan';
+  const sessionName = `${selectedPkg?.academicSession || '2026/2027'} • 1-Year Unlimited Access to All Classes`;
   const priceDisplay = selectedPkg?.price
     ? `₦${Number(selectedPkg.price).toLocaleString()}`
     : '₦25,000';
 
   const handleContinue = async () => {
-    if (targetClass && targetClass !== selectedClass) {
-      await selectClass(targetClass).catch(() => {});
-    }
     router.push({
       pathname: '/payment-summary',
       params: {
@@ -93,57 +83,10 @@ export default function ChoosePlanScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <Text style={[styles.title, { color: colors.text }]}>Learn without limits</Text>
+        <Text style={[styles.title, { color: colors.text }]}>One Payment, All Classes</Text>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Each subscription is attached to your selected class. You can also select another class below to subscribe for it.
+          Unlock full access to every class curriculum (Primary 1 – SS 3), subjects, lessons, and quizzes for 1 full year. Switch freely between classes anytime.
         </Text>
-
-        {/* Class Selector Strip so student can pay for their class or another class */}
-        <View style={{ marginBottom: 20 }}>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textSecondary, marginBottom: 8 }}>
-            Select Class for Subscription
-          </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            {classes.map((cls) => {
-              const isSelected = currentClass.toLowerCase() === cls.name.toLowerCase();
-              const isPaid = paidClasses.some((pc) => pc.toLowerCase() === cls.name.toLowerCase());
-              return (
-                <TouchableOpacity
-                  key={cls._id || cls.name}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 4,
-                    paddingHorizontal: 14,
-                    paddingVertical: 8,
-                    borderRadius: 16,
-                    backgroundColor: isSelected ? colors.primary : colors.surface,
-                    borderWidth: 1,
-                    borderColor: isSelected ? colors.primary : colors.border,
-                  }}
-                  onPress={() => setTargetClass(cls.name)}
-                >
-                  <Text
-                    style={{
-                      fontSize: 13,
-                      fontWeight: '700',
-                      color: isSelected ? '#FFFFFF' : colors.text,
-                    }}
-                  >
-                    {cls.name}
-                  </Text>
-                  {isPaid && (
-                    <Ionicons
-                      name="checkmark-circle"
-                      size={14}
-                      color={isSelected ? '#FFFFFF' : colors.primary}
-                    />
-                  )}
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
 
         {isLoading ? (
           <View style={styles.loadingBox}>
@@ -161,25 +104,25 @@ export default function ChoosePlanScreen() {
             <View style={styles.featuresContainer}>
               <View style={styles.featureItem}>
                 <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
-                <Text style={[styles.featureText, { color: colors.text }]}>Full access to all {currentClass} subjects</Text>
+                <Text style={[styles.featureText, { color: colors.text }]}>Full access to ALL classes &amp; subjects (Primary 1 – SS 3)</Text>
               </View>
               <View style={styles.featureItem}>
                 <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
-                <Text style={[styles.featureText, { color: colors.text }]}>Interactive lessons and practice quizzes</Text>
+                <Text style={[styles.featureText, { color: colors.text }]}>Switch freely between any class anytime with no extra charge</Text>
               </View>
               <View style={styles.featureItem}>
                 <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
-                <Text style={[styles.featureText, { color: colors.text }]}>Progress tracking throughout the session</Text>
+                <Text style={[styles.featureText, { color: colors.text }]}>Interactive lessons, audio narration, and practice quizzes</Text>
               </View>
               <View style={styles.featureItem}>
                 <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
-                <Text style={[styles.featureText, { color: colors.text }]}>New learning content as it is released</Text>
+                <Text style={[styles.featureText, { color: colors.text }]}>1 full year access with simple annual renewal</Text>
               </View>
             </View>
 
             <Text style={[styles.priceValue, { color: colors.primary }]}>{priceDisplay}</Text>
             <Text style={[styles.pricePeriod, { color: colors.textSecondary }]}>
-              for 1 Year ({currentClass} Curriculum Access)
+              per Year (All Classes &amp; Lessons Unlocked)
             </Text>
           </View>
         )}
