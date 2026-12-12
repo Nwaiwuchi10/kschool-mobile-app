@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { AuthProvider } from '@/store/AuthContext';
 import { ClassProvider } from '@/store/ClassContext';
 import { ThemeProvider, useAppTheme } from '@/hooks/useAppTheme';
+import OtaUpdateModal from '@/components/ui/OtaUpdateModal';
 
 function RootNavigator() {
   const { isDark } = useAppTheme();
@@ -16,6 +17,7 @@ function RootNavigator() {
         <Stack.Screen name="index" />
         <Stack.Screen name="(tabs)" />
       </Stack>
+      <OtaUpdateModal />
     </NavThemeProvider>
   );
 }
