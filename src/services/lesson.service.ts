@@ -51,11 +51,19 @@ export const lessonService = {
   },
 
   /**
-   * Get all lessons for a topic
+   * Get all lessons for a topic (strictly preserving Admin-arranged order)
    */
   async getLessonsByTopic(topicId: string): Promise<MobileLesson[]> {
     const res = await api.get<MobileLesson[]>(`/subjects/topics/${topicId}/lessons`);
-    return res.data;
+    const list = Array.isArray(res.data) ? res.data : [];
+    return [...list].sort((a: any, b: any) => {
+      const orderA = typeof a?.order === 'number' && !Number.isNaN(a.order) ? a.order : Number.MAX_SAFE_INTEGER;
+      const orderB = typeof b?.order === 'number' && !Number.isNaN(b.order) ? b.order : Number.MAX_SAFE_INTEGER;
+      if (orderA !== orderB) return orderA - orderB;
+      const timeA = a?.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const timeB = b?.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return timeA - timeB;
+    });
   },
 
   /**
