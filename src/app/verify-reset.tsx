@@ -37,6 +37,13 @@ export default function VerifyResetScreen() {
 
   const handleChange = (text: string, index: number) => {
     const cleaned = text.replace(/[^0-9]/g, '');
+    if (cleaned.length >= 4) {
+      const digits = cleaned.slice(0, 4).split('');
+      setCode(digits);
+      if (errorMessage) setErrorMessage(null);
+      inputs.current[3]?.focus();
+      return;
+    }
     const newCode = [...code];
     newCode[index] = cleaned.slice(-1);
     setCode(newCode);
